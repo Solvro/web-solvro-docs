@@ -102,7 +102,7 @@ Po odwzorowaniu któregoś z projektów, radzę zabrać się za kurs **Epic Reac
 
 Co po przejściu tego kursu? Tutaj już powinieneś całkiem nieźle ogarniać i mieć pomysł na projekt który chciałbyś zrealizować. Jednak jeśli potrzebujesz inspiracji to zachęcam do zrobienia projektów z naszych rekrutacji: [2024 zima](https://github.com/Solvro/rekrutacja-wiosna-2024/blob/main/frontend.md), [2024 lato](https://github.com/Solvro/rekrutacja/blob/main/frontend.md). Polecam również przejść przez zadanka rekrutacyjne od Web Dev Cody'ego, które pozwolą ci sprawdzić twoje ogólne rozumienie React’a: [link](https://www.youtube.com/playlist?list=PL6x5Q-Sj_Bla3_wMqhETxMBjFml0XJNPI)
 
-W przyszłości pewnie bedziesz rozglądać się za swoją pierwszą pracą. Większość rozmów technicznych polega na zrobieniu jakiegoś zadanka lub sprawdzeniu wiedzy teoretycznej. Na froncie leetcode'owanie zbytnio nie pomoże. Przykładowe pytania znajdziesz tutaj: [JavaScript](https://github.com/sudheerj/javascript-interview-questions), [React](https://github.com/sudheerj/reactjs-interview-questions). Zadań raczej nie przewidzisz 😭😭😭😭.
+W przyszłości pewnie bedziesz rozglądać się za swoją pierwszą pracą. Większość rozmów technicznych polega na zrobieniu jakiegoś zadanka lub sprawdzeniu wiedzy teoretycznej. Na froncie leetcode'owanie zbytnio nie pomoże. Przykładowe pytania znajdziesz tutaj: [JavaScript](https://github.com/sudheerj/javascript-interview-questions), [React](https://github.com/sudheerj/reactjs-interview-questions), a pytania z omówieniem odpowiedzi (po angielsku, część serwisu płatna) na [FrontendAtlas](https://frontendatlas.com/javascript/interview-questions). Zadań raczej nie przewidzisz 😭😭😭😭.
 
 ### Shadcn
 
