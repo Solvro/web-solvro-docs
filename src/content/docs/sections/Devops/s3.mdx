@@ -3,84 +3,196 @@ title: S3
 description: Jak poprawnie skonfigurować nowy bucket S3?
 ---
 
-W tym dokumencie dowiesz się, jak utworzyć nowego bucketa na S3, utworzyć dla niego użytkownika administracyjnego oraz jak skonfigurować dostęp publiczny.
+import { Steps } from "@astrojs/starlight/components";
+
+W tym dokumencie znajdziesz przegląd klastrów Garage S3 w Solvro oraz instrukcję, jak utworzyć nowy bucket, wygenerować dla niego klucz dostępowy, nadać uprawnienia i włączyć publiczny odczyt plików.
+
+:::note
+Dokumentacja Garage dostępna jest na [garagehq.deuxfleurs.fr](https://garagehq.deuxfleurs.fr/documentation/)
+:::
+
+## Klastry
+
+W Solvro działają dwa niezależne klastry Garage:
+
+| Parametr                     | `pwr` (`garage-pwr`)                                                    | `general` (`garage-general`)                                 |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Pojemność**                | 1 TB                                                                    | 100 GB                                                       |
+| **Lokalizacja i replikacja** | Lokalnie w biurze (`stacja-biuro-web`, bez replikacji między serwerami) | Replikowany między biurem (`stacja-biuro-web`) a `seohost`   |
+| **S3 API endpoint**          | `s3pwr.solvro.cloud`                                                    | `s3general.solvro.cloud`                                     |
+| **S3 Web**                   | `<bucket>.s3wpwr.solvro.cloud`                                          | `<bucket>.s3wgeneral.solvro.cloud`                           |
+| **Panel administracyjny**    | [s3pwradm.b.solvro.pl](https://s3pwradm.b.solvro.pl)                    | [s3generaladm.b.solvro.pl](https://s3generaladm.b.solvro.pl) |
+
+- Kiedy który wybrać? Do większych zasobów bez potrzeby replikacji poza biuro używaj klastra `pwr`. Do mniejszych danych wymagających replikacji między dwoma serwerami wybieraj `general`.
+- Region w klientach i SDK S3 musi być **zawsze** ustawiony na `garage`.
+- Panele administracyjne są dostępne wyłącznie po połączeniu z VPN Solvro.
 
 ## Przygotowanie
 
-Do administracji klastrem S3 potrzebujesz programu [`mcli`](https://docs.min.io/aistor/reference/cli/), którego znajdziesz we większości repozytoriów dystrybucji linuxa.
-Panel webowy jest niestety mocno ograniczony, i nie skonfigurujesz przez niego odpowiednio dostępów.
+Administracja odbywa się na dwa sposoby:
 
-Zaloguj się do klastra komendą [`mcli alias set`](https://docs.min.io/aistor/reference/cli/mc-alias/mc-alias-set/).
-Dane logowania otrzymasz od przewodniczącego sekcji.
+1. Przez panel WebUI (`s3pwradm.b.solvro.pl` lub `s3generaladm.b.solvro.pl`, wymagany VPN Solvro). Wygodny do podglądu i podstawowego zarządzania bucketami oraz kluczami.
+2. Przez CLI wewnątrz kontenera, zalecany do pełnej i powtarzalnej konfiguracji. Zaloguj się przez SSH na odpowiedni serwer (`stacja-biuro-web` lub `seohost`), sprawdź nazwę kontenera poleceniem `docker ps` i wywołuj binarkę `/garage` przez `docker exec`:
+
+```bash
+docker exec <nazwa-kontenera> /garage status
+```
+
+Dostęp do serwerów lub panelu administracyjnego otrzymasz od przewodniczącego sekcji.
+
+> Dla wygody w sesji terminala możesz ustawić tymczasowy alias, np. `alias garage='docker exec <nazwa-kontenera> /garage'`. W przykładach poniżej używamy pełnych komend.
+
+## Lista kroków
+
+<Steps>
+1. Utwórz nowy bucket (jako separatora użyj `-`).
+2. Utwórz klucz (jego nazwa niech odpowiada nazwie bucketa).
+   > _W przykładach poniżej rozdzielono nazewnictwo ze względu na przejrzystość._
+3. Przypisz klucz do bucketa z odpowiednimi uprawnieniami.
+4. Jeśli bucket ma pełnić rolę strony statycznej, włącz dostęp publiczny (dla assetów i uploadów aplikacji używaj [podpisanych linków](#dostęp-publiczny)).
+5. Przygotuj `.env` i prześlij go do projektu.
+</Steps>
+
+<details>
+<summary>Instrukcja graficzna do WebUI</summary>
+<Steps>
+1. Utwórz nowy bucket (jako separatora użyj `-`).
+![](../../../../assets/devops/s3/nowy-bucket.png)
+2. Utwórz klucz (jego nazwa niech odpowiada nazwie bucketa).
+![](../../../../assets/devops/s3/nowy-klucz.png)
+3. Przypisz klucz do bucketa z odpowiednimi uprawnieniami.
+![](../../../../assets/devops/s3/przypisz-klucz-1.png)
+![](../../../../assets/devops/s3/przypisz-klucz-2.png)
+4. Jeśli bucket ma pełnić rolę strony statycznej, włącz dostęp publiczny (dla assetów i uploadów aplikacji używaj [podpisanych linków](#dostęp-publiczny)).
+![](../../../../assets/devops/s3/web-access.png)
+5. Przygotuj `.env` i prześlij go do projektu.
+</Steps>
+</details>
 
 ## Nowy bucket
 
-Buckety można tworzyć komendą [`mcli mb`](https://docs.min.io/aistor/reference/cli/mc-mb/).
-Jest to również jedyna akcja, którą można dokonać przez webowy panel administracyjny S3.
+Nowy bucket utworzysz poleceniem (jednocześnie przypisuje ono nazwę jako globalny alias):
 
-## Nowy użytkownik
+```bash
+docker exec <nazwa-kontenera> /garage bucket create test-bucket
+```
 
-Użytkownika utworzysz komendą [`mcli admin user add`](https://docs.min.io/aistor/reference/cli/admin/mc-admin-user/mc-admin-user-add/).
-Generuj losowe hasła lokalnymi generatorami, na przykład poprzez menedżer haseł, lub [ulubionym narzędziem CLI](https://github.com/mini-bomba/mini_bomba-utils/blob/main/docs/passwordgen.md).
+Listę istniejących bucketów oraz szczegóły wybranego bucketa (aliasy, podpięte klucze, status trybu website, zajętość) sprawdzisz komendami:
 
-W przypadku tworzenia konta dla innego projektu, przekaż dane dostępowe poprzez vaultwardena, funkcją "Send".
+```bash
+docker exec <nazwa-kontenera> /garage bucket list
+docker exec <nazwa-kontenera> /garage bucket info test-bucket
+```
+
+## Nowy klucz dostępowy
+
+W Garage generuje się **klucz dostępowy** (`Access Key ID` + `Secret Key`). Garage sam generuje losowy sekret, więc nie potrzebujesz osobnego generatora haseł:
+
+```bash
+docker exec <nazwa-kontenera> /garage key create test-app-key
+```
+
+W wyjściu polecenia otrzymasz `Key ID` oraz `Secret key`. Listę kluczy i ich sekrety możesz podejrzeć ponownie:
+
+```bash
+docker exec <nazwa-kontenera> /garage key list
+docker exec <nazwa-kontenera> /garage key info --show-secret test-app-key
+```
+
+W przypadku tworzenia klucza dla innego projektu przekaż dane dostępowe przez Vaultwardena (wraz z adresem endpointu, nazwą bucketa i regionem `garage`).
 
 ## Przypisywanie uprawnień
 
-By przypisać uprawnienia do bucketa użytkownikowi, napisz odpowiednią politykę w formacie [AWS IAM Policy](https://docs.min.io/aistor/administration/iam/access/#policy-document-structure). Przykładowa polityka znajduje się na końcu tego rozdziału.
+Garage używa trzech flag uprawnień na poziomie bucketa:
 
-Po napisaniu polityki, zapisz ją do lokalnego pliku JSON, a następnie wgraj na klaster S3 komendą [`mcli admin policy create`](https://docs.min.io/aistor/reference/cli/admin/mc-admin-policy/mc-admin-policy-create/).
-Po wgraniu polityki, przypisz ją użytkownikowi komendą [`mcli admin policy attach`](https://docs.min.io/aistor/reference/cli/admin/mc-admin-policy/mc-admin-policy-attach/).
-Przypisania polityk do użytkownika możesz wylistować komendą [`mcli admin policy entities`](https://docs.min.io/aistor/reference/cli/admin/mc-admin-policy/mc-admin-policy-entities/).
+- `--read`: odczyt i listowanie obiektów (`GetObject`, `HeadObject`, `ListObjects`),
+- `--write`: zapis i usuwanie obiektów (`PutObject`, `DeleteObject`, multipart upload),
+- `--owner`: operacje administracyjne na samym buckecie (np. CORS, reguły lifecycle, usunięcie bucketa); nadawaj tylko wtedy, gdy aplikacja faktycznie tego wymaga.
 
-Przykładowa polityka, zezwalająca użytkownikowi na listowanie, odczyt, zapis i usuwanie danych z bucketa `test-bucket`:
+Aby nadać kluczowi `test-app-key` standardowe uprawnienia do listowania, odczytu, zapisu i usuwania plików w buckecie `test-bucket`, uruchom:
 
-```json
-{
-  "Statement": [
-    {
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-      "Effect": "Allow",
-      "Resource": ["arn:aws:s3:::test-bucket/*"]
-    },
-    {
-      "Action": ["s3:ListBucket"],
-      "Effect": "Allow",
-      "Resource": ["arn:aws:s3:::test-bucket"]
-    }
-  ],
-  "Version": "2012-10-17"
-}
+```bash
+docker exec <nazwa-kontenera> /garage bucket allow \
+  --read \
+  --write \
+  test-bucket \
+  --key test-app-key
+```
+
+Przypisane uprawnienia zweryfikujesz komendą:
+
+```bash
+docker exec <nazwa-kontenera> /garage bucket info test-bucket
+```
+
+Aby odebrać uprawnienia, użyj `bucket deny` z odpowiednimi flagami:
+
+```bash
+docker exec <nazwa-kontenera> /garage bucket deny \
+  --read \
+  --write \
+  test-bucket \
+  --key test-app-key
 ```
 
 ## Dostęp publiczny
 
-Dostęp publiczny do bucketa skonfigurujesz komendą [`mcli anonymous set-json`](https://docs.min.io/aistor/reference/cli/mc-anonymous/mc-anonymous-set-json/).
+:::danger
+Dostęp publiczny jest **odradzany** dla bucketów przechowujących assety lub uploady aplikacji i powinien być ograniczony do bucketów będących stronami statycznymi.
 
-Przygotuj politykę AWS IAM, tak jak w rozdziale wyżej, dodając pole `Principal` do każdej reguły.
-Przykładowo, by udostepnić publicznie pobieranie z bucketa `test-bucket`, nie zezwalając na listowanie zawartości, użyj nastepującej polityki:
+Zamiast upubliczniać cały bucket, aplikacje powinny generować **podpisane linki** z sensownym czasem wygaśnięcia. Tę funkcję zapewniają standardowe biblioteki/SDK do obsługi API S3.
+:::
 
-```json
-{
-  "Statement": [
-    {
-      "Action": ["s3:GetObject"],
-      "Effect": "Allow",
-      "Principal": {
-        "AWS": ["*"]
-      },
-      "Resource": ["arn:aws:s3:::test-bucket/*"]
-    }
-  ],
-  "Version": "2012-10-17"
-}
+Publiczny dostęp konfiguruje się przez włączenie trybu **website**, który udostępnia pliki przez domenę S3 Web (`s3wpwr.solvro.cloud` lub `s3wgeneral.solvro.cloud`).
+
+Aby włączyć publiczne pobieranie plików z bucketa `test-bucket`:
+
+```bash
+docker exec <nazwa-kontenera> /garage bucket website --allow test-bucket
 ```
 
-By usunąć politykę dostępu publicznego, wgraj nową politykę z pustą listą reguł:
+Pliki będą wtedy dostępne pod adresem:
 
-```json
-{
-  "Statement": [],
-  "Version": "2012-10-17"
-}
+- dla klastra `pwr`: `https://test-bucket.s3wpwr.solvro.cloud/<sciezka-do-pliku>`
+- dla klastra `general`: `https://test-bucket.s3wgeneral.solvro.cloud/<sciezka-do-pliku>`
+
+:::caution
+Tryb website nie pozwala na anonimowe listowanie zawartości bucketa, zwraca jedynie obiekty po podaniu dokładnej ścieżki.
+:::
+
+Jeśli chcesz wystawić bucket jako statyczną stronę pod własną domeną, możesz przypisać mu alias odpowiadający nazwie domeny oraz ustawić dokument indeksu i błędów (dokument indeksu jest domyślnie ustawiony na index.html a błędu jest opcjonalny):
+
+```bash
+docker exec <nazwa-kontenera> /garage bucket alias test-bucket static.projekt.solvro.cloud
+docker exec <nazwa-kontenera> /garage bucket website --allow \
+    --i index.html \
+    --e error.html \
+    test-bucket
 ```
+
+_(Wymaga to odpowiedniej konfiguracji DNS i routingu w Traefiku.)_
+
+Aby wyłączyć dostęp publiczny do bucketa:
+
+```bash
+docker exec <nazwa-kontenera> /garage bucket website --deny test-bucket
+```
+
+## Konfiguracja w aplikacji
+
+Przykładowy zestaw zmiennych środowiskowych do przekazania projektowi:
+
+```env
+S3_ENDPOINT=https://s3pwr.solvro.cloud
+S3_REGION=garage
+S3_BUCKET=test-bucket
+S3_ACCESS_KEY_ID=<Key ID>
+S3_SECRET_ACCESS_KEY=<Secret Key>
+
+# Opcjonalnie, tylko dla kompatybilności ze starszymi klientami (subdomain style działa u nas domyślnie).
+# S3_FORCE_PATH_STYLE=true
+
+# Opcjonalnie, tylko dla bucketów pełniących rolę stron statycznych (tryb website):
+# S3_PUBLIC_URL=https://test-bucket.s3wpwr.solvro.cloud
+```
+
