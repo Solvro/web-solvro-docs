@@ -3,7 +3,10 @@ title: S3
 description: Jak poprawnie skonfigurować nowy bucket S3?
 ---
 
+import { Steps } from "@astrojs/starlight/components";
+
 W tym dokumencie znajdziesz przegląd klastrów Garage S3 w Solvro oraz instrukcję, jak utworzyć nowy bucket, wygenerować dla niego klucz dostępowy, nadać uprawnienia i włączyć publiczny odczyt plików.
+
 :::note
 Dokumentacja Garage dostępna jest na [garagehq.deuxfleurs.fr](https://garagehq.deuxfleurs.fr/documentation/)
 :::
@@ -28,7 +31,7 @@ W Solvro działają dwa niezależne klastry Garage:
 
 Administracja odbywa się na dwa sposoby:
 
-1. Przez panel WebUI (`s3pwradm.b.solvro.pl` lub `s3generaladm.b.solvro.pl`, wymagany VPN Solvro) wygodny do podglądu i podstawowego zarządzania bucketami oraz kluczami.
+1. Przez panel WebUI (`s3pwradm.b.solvro.pl` lub `s3generaladm.b.solvro.pl`, wymagany VPN Solvro). Wygodny do podglądu i podstawowego zarządzania bucketami oraz kluczami.
 2. Przez CLI wewnątrz kontenera, zalecany do pełnej i powtarzalnej konfiguracji. Zaloguj się przez SSH na odpowiedni serwer (`stacja-biuro-web` lub `seohost`), sprawdź nazwę kontenera poleceniem `docker ps` i wywołuj binarkę `/garage` przez `docker exec`:
 
 ```bash
@@ -39,6 +42,33 @@ Dostęp do serwerów lub panelu administracyjnego otrzymasz od przewodniczącego
 
 > Dla wygody w sesji terminala możesz ustawić tymczasowy alias, np. `alias garage='docker exec <nazwa-kontenera> /garage'`. W przykładach poniżej używamy pełnych komend.
 
+## Lista kroków
+
+<Steps>
+1. Utwórz nowy bucket (jako separatora użyj `-`).
+2. Utwórz klucz (jego nazwa niech odpowiada nazwie bucketa).
+   > _W przykładach poniżej rozdzielono nazewnictwo ze względu na przejrzystość._
+3. Przypisz klucz do bucketa z odpowiednimi uprawnieniami.
+4. Jeśli bucket ma pełnić rolę strony statycznej, włącz dostęp publiczny (dla assetów i uploadów aplikacji używaj [podpisanych linków](#dostęp-publiczny)).
+5. Przygotuj `.env` i prześlij go do projektu.
+</Steps>
+
+<details>
+<summary>Instrukcja graficzna do WebUI</summary>
+<Steps>
+1. Utwórz nowy bucket (jako separatora użyj `-`).
+![](../../../../assets/devops/s3/nowy-bucket.png)
+2. Utwórz klucz (jego nazwa niech odpowiada nazwie bucketa).
+![](../../../../assets/devops/s3/nowy-klucz.png)
+3. Przypisz klucz do bucketa z odpowiednimi uprawnieniami.
+![](../../../../assets/devops/s3/przypisz-klucz-1.png)
+![](../../../../assets/devops/s3/przypisz-klucz-2.png)
+4. Jeśli bucket ma pełnić rolę strony statycznej, włącz dostęp publiczny (dla assetów i uploadów aplikacji używaj [podpisanych linków](#dostęp-publiczny)).
+![](../../../../assets/devops/s3/web-access.png)
+5. Przygotuj `.env` i prześlij go do projektu.
+</Steps>
+</details>
+
 ## Nowy bucket
 
 Nowy bucket utworzysz poleceniem (jednocześnie przypisuje ono nazwę jako globalny alias):
@@ -47,7 +77,7 @@ Nowy bucket utworzysz poleceniem (jednocześnie przypisuje ono nazwę jako globa
 docker exec <nazwa-kontenera> /garage bucket create test-bucket
 ```
 
-Bucket możesz również utworzyć w panelu WebUI. Listę istniejących bucketów oraz szczegóły wybranego bucketa (aliasy, podpięte klucze, status trybu website, zajętość) sprawdzisz komendami:
+Listę istniejących bucketów oraz szczegóły wybranego bucketa (aliasy, podpięte klucze, status trybu website, zajętość) sprawdzisz komendami:
 
 ```bash
 docker exec <nazwa-kontenera> /garage bucket list
@@ -75,9 +105,9 @@ W przypadku tworzenia klucza dla innego projektu przekaż dane dostępowe przez 
 
 Garage używa trzech flag uprawnień na poziomie bucketa:
 
-- `--read` — odczyt i listowanie obiektów (`GetObject`, `HeadObject`, `ListObjects`),
-- `--write` — zapis i usuwanie obiektów (`PutObject`, `DeleteObject`, multipart upload),
-- `--owner` — operacje administracyjne na samym buckecie (np. CORS, reguły lifecycle, usunięcie bucketa); nadawaj tylko wtedy, gdy aplikacja faktycznie tego wymaga.
+- `--read`: odczyt i listowanie obiektów (`GetObject`, `HeadObject`, `ListObjects`),
+- `--write`: zapis i usuwanie obiektów (`PutObject`, `DeleteObject`, multipart upload),
+- `--owner`: operacje administracyjne na samym buckecie (np. CORS, reguły lifecycle, usunięcie bucketa); nadawaj tylko wtedy, gdy aplikacja faktycznie tego wymaga.
 
 Aby nadać kluczowi `test-app-key` standardowe uprawnienia do listowania, odczytu, zapisu i usuwania plików w buckecie `test-bucket`, uruchom:
 
@@ -107,6 +137,12 @@ docker exec <nazwa-kontenera> /garage bucket deny \
 
 ## Dostęp publiczny
 
+:::danger
+Dostęp publiczny jest **odradzany** dla bucketów przechowujących assety lub uploady aplikacji i powinien być ograniczony do bucketów będących stronami statycznymi.
+
+Zamiast upubliczniać cały bucket, aplikacje powinny generować **podpisane linki** z sensownym czasem wygaśnięcia. Tę funkcję zapewniają standardowe biblioteki/SDK do obsługi API S3.
+:::
+
 Publiczny dostęp konfiguruje się przez włączenie trybu **website**, który udostępnia pliki przez domenę S3 Web (`s3wpwr.solvro.cloud` lub `s3wgeneral.solvro.cloud`).
 
 Aby włączyć publiczne pobieranie plików z bucketa `test-bucket`:
@@ -124,10 +160,14 @@ Pliki będą wtedy dostępne pod adresem:
 Tryb website nie pozwala na anonimowe listowanie zawartości bucketa, zwraca jedynie obiekty po podaniu dokładnej ścieżki.
 :::
 
-Jeśli chcesz wystawić bucket jako statyczną stronę pod własną domeną, możesz przypisać mu alias odpowiadający nazwie domeny oraz ustawić dokument indeksu / błędów:
+Jeśli chcesz wystawić bucket jako statyczną stronę pod własną domeną, możesz przypisać mu alias odpowiadający nazwie domeny oraz ustawić dokument indeksu i błędów (dokument indeksu jest domyślnie ustawiony na index.html a błędu jest opcjonalny):
 
 ```bash
 docker exec <nazwa-kontenera> /garage bucket alias test-bucket static.projekt.solvro.cloud
+docker exec <nazwa-kontenera> /garage bucket website --allow \
+    --i index.html \
+    --e error.html \
+    test-bucket
 ```
 
 _(Wymaga to odpowiedniej konfiguracji DNS i routingu w Traefiku.)_
@@ -148,10 +188,11 @@ S3_REGION=garage
 S3_BUCKET=test-bucket
 S3_ACCESS_KEY_ID=<Key ID>
 S3_SECRET_ACCESS_KEY=<Secret Key>
-S3_FORCE_PATH_STYLE=true
 
-# Opcjonalnie, jeśli bucket ma włączony tryb website:
-S3_PUBLIC_URL=https://test-bucket.s3wpwr.solvro.cloud
+# Opcjonalnie, tylko dla kompatybilności ze starszymi klientami (subdomain style działa u nas domyślnie).
+# S3_FORCE_PATH_STYLE=true
+
+# Opcjonalnie, tylko dla bucketów pełniących rolę stron statycznych (tryb website):
+# S3_PUBLIC_URL=https://test-bucket.s3wpwr.solvro.cloud
 ```
 
-Ustawienie `S3_FORCE_PATH_STYLE=true` jest zalecane ze względu na kompatybilność z częścią bibliotek i klientów S3.
