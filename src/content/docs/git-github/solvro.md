@@ -67,8 +67,9 @@ Ogólny proponowany format jest następujący:
 
 ### Przedrostek typu zmiany
 
-| feat:     | Zmiana wprowadzająca nowe funkcjonalności.                                                                               |
+|           |                                                                                                                          |
 | :-------- | :----------------------------------------------------------------------------------------------------------------------- |
+| feat:     | Zmiana wprowadzająca nowe funkcjonalności.                                                                               |
 | fix:      | Zmiana naprawiająca istniejące funkcjonalności.                                                                          |
 | refactor: | Refaktoryzacja/refaktoring, zmiana nie wprowadza zmian w funkcjonalnościach, jedynie zmienia strukturę/sposób wykonania. |
 | chore:    | “Nudna” czynność, np. inicjalizacja repo, podbicie numeru builda, release                                                |
@@ -101,13 +102,15 @@ Projekty nazywamy w pełnym [lower-kebab-case](https://www.theserverside.com/def
 
 Nazwę repo zaczynamy od przedrostka oznaczającego jego typ. Przewidziane na ten moment są następujące przedrostki:
 
-| backend- | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd. |
+|          |                                                                                             |
 | :------- | :------------------------------------------------------------------------------------------ |
+| backend- | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd. |
 | web-     | Projekt aplikacji webowej, frontendowej, w tym wszystkie nowoczesne frameworki jsowe/tsowe. |
-| lib-web- | Biblioteka do aplikacji webowej, lub coś co nie wpada w ramy aplikacji                      |
+| lib-     | Biblioteka lub coś co nie wpada w ramy aplikacji                                            |
 | ml-      | Projekt Machine Learning, modele, notebooki itp.                                            |
 | mobile-  | Projekt aplikacji mobilnej, zarówno w technologiach natywnych, jak i hybrydowych            |
 | script-  | Projekt zawierający skrypty pomocnicze, scrapery, crawlery itd.                             |
+| devops-  | Repozytoria DevOps, konfiguracje, runnery itp.                                              |
 
 _Lista może podlegać zmianom, jeśli jest taka potrzeba._
 
@@ -129,8 +132,9 @@ Po nazwie projektu można dodawać **wiele dowolnych własnych** przyrostków we
 
 #### Lista przyrostków funkcjonalnych
 
-| -legacy                                                       | Projekty zastąpione nowszymi wersjami. NIE dotyczy wszystkich projektów ukończonych, TYLKO TYCH NIEAKTUALNYCH np. z racji powstania całkowicie nowej wersji w innej technologii                |
+|                                                               |                                                                                                                                                                                                |
 | :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -legacy                                                       | Projekty zastąpione nowszymi wersjami. NIE dotyczy wszystkich projektów ukończonych, TYLKO TYCH NIEAKTUALNYCH np. z racji powstania całkowicie nowej wersji w innej technologii                |
 | -legacy-legacy                                                | Projekty dwukrotnie zastąpione (tak, mamy takie)                                                                                                                                               |
 | -android, -ios, -react,-flutter, -angular, -vue, -svelte, itd | Opcjonalny suffix technologiczny; Szczególnie przydatne jak mamy ten sam projekt o tym samym typie w dwóch różnych technologiach np. _mobile-topwr-ios-legacy_ i _mobile-topwr-android-legacy_ |
 | -team1, -team2                                                | Opcjonalny suffix zespołu; Przydatne jeśli dwa zespoły robią podobny projekt np. jakieś zadanie z ML-a.                                                                                        |
@@ -198,8 +202,9 @@ Wchodzimy na naszą tablice zadań i przypisujemy się do zadania sygnalizując
 1. Zmieniamy status taska na **In Progress**
 2. Tworzymy nowego **brancha** z nazwą lub opisem taska. Proponujemy dodać prefix związane z głównym typem zadania:
 
-   | feat/     | zadanie, którego głównym celem jest dodanie jakieś funkcjonalności  |
+   |           |                                                                     |
    | :-------- | :------------------------------------------------------------------ |
+   | feat/     | zadanie, którego głównym celem jest dodanie jakieś funkcjonalności  |
    | fix/      | zadanie, którego głównym celem jest naprawienie jakiegoś błędu      |
    | refactor/ | zadanie, które nie zmienia funkcjonalności, tylko jakiś refactoring |
 
@@ -237,8 +242,9 @@ Jako Koło aktualnie dążymy do maksymalizacji liczby repozytoriów open source
 
 Możecie wraz z zespołem projektowym wybrać dowolną licencję, lecz nasze propozycje to:
 
-| GNU AGPL 3.0 | Dla większych projektów, aplikacji mobilnych, webowych, desktopowych itp. |
+|              |                                                                           |
 | :----------- | :------------------------------------------------------------------------ |
+| GNU AGPL 3.0 | Dla większych projektów, aplikacji mobilnych, webowych, desktopowych itp. |
 | MIT          | Dla paczek/modułów open-source, krótkich skryptów.                        |
 
 Oficjalna instrukcja od Githuba, jak dodać gotowy szablon wielu popularnych licencji. [https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-a-license-to-a-repository](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-a-license-to-a-repository)
