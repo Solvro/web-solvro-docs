@@ -47,7 +47,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^0.14.1",
     "sass-embedded": "^1.109.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "lint-staged": {
     "*.{astro,md,mdx,mjs,ts,tsx,js,jsx,json}": [
