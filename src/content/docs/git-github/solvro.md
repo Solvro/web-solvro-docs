@@ -67,15 +67,15 @@ Ogólny proponowany format jest następujący:
 
 ### Przedrostek typu zmiany
 
-|           |                                                                                                                          |
-| :-------- | :----------------------------------------------------------------------------------------------------------------------- |
-| feat:     | Zmiana wprowadzająca nowe funkcjonalności.                                                                               |
-| fix:      | Zmiana naprawiająca istniejące funkcjonalności.                                                                          |
-| refactor: | Refaktoryzacja/refaktoring, zmiana nie wprowadza zmian w funkcjonalnościach, jedynie zmienia strukturę/sposób wykonania. |
-| chore:    | “Nudna” czynność, np. inicjalizacja repo, podbicie numeru builda, release                                                |
-| docs:     | Zmiana dokumentacji (np. README, LICENSE).                                                                               |
-| ci:       | Zmiany związane z Github Actions                                                                                         |
-| test:     | Dodanie testów albo ich poprawa                                                                                          |
+| przedrostek | opis                                                                                                                     |
+| :---------- | :----------------------------------------------------------------------------------------------------------------------- |
+| feat:       | Zmiana wprowadzająca nowe funkcjonalności.                                                                               |
+| fix:        | Zmiana naprawiająca istniejące funkcjonalności.                                                                          |
+| refactor:   | Refaktoryzacja/refaktoring, zmiana nie wprowadza zmian w funkcjonalnościach, jedynie zmienia strukturę/sposób wykonania. |
+| chore:      | “Nudna” czynność, np. inicjalizacja repo, podbicie numeru builda, release                                                |
+| docs:       | Zmiana dokumentacji (np. README, LICENSE).                                                                               |
+| ci:         | Zmiany związane z Github Actions                                                                                         |
+| test:       | Dodanie testów albo ich poprawa                                                                                          |
 
 Czasami mogą wystąpić też inne przedrostki. Ciekawym rozwiązaniem są też zakresy np. _feat(blog): code snippets_ lub _fix(login view): password strength calculator_
 
@@ -102,15 +102,15 @@ Projekty nazywamy w pełnym [lower-kebab-case](https://www.theserverside.com/def
 
 Nazwę repo zaczynamy od przedrostka oznaczającego jego typ. Przewidziane na ten moment są następujące przedrostki:
 
-|          |                                                                                                                 |
-| :------- | :-------------------------------------------------------------------------------------------------------------- |
-| backend- | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd.                     |
-| web-     | Projekt aplikacji webowej, frontendowej, w tym wszystkie nowoczesne frameworki jsowe/tsowe.                     |
-| lib-     | Biblioteka lub coś co nie wpada w ramy aplikacji, przeważnie połączone z innym przedrostkiem (np. `lib-web-`)   |
-| ml-      | Projekt Machine Learning, modele, notebooki itp.                                                                |
-| mobile-  | Projekt aplikacji mobilnej, zarówno w technologiach natywnych, jak i hybrydowych                                |
-| script-  | Projekt zawierający skrypty pomocnicze, scrapery, crawlery itd.                                                 |
-| devops-  | Repozytoria związane z infrastrukturą (np. konfiguracje, runnery) i serwisami utrzymywanymi przez sekcję DevOps |
+| przedrostek | opis                                                                                                            |
+| :---------- | :-------------------------------------------------------------------------------------------------------------- |
+| backend-    | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd.                     |
+| web-        | Projekt aplikacji webowej, frontendowej, w tym wszystkie nowoczesne frameworki jsowe/tsowe.                     |
+| lib-        | Biblioteka lub coś co nie wpada w ramy aplikacji, przeważnie połączone z innym przedrostkiem (np. `lib-web-`)   |
+| ml-         | Projekt Machine Learning, modele, notebooki itp.                                                                |
+| mobile-     | Projekt aplikacji mobilnej, zarówno w technologiach natywnych, jak i hybrydowych                                |
+| script-     | Projekt zawierający skrypty pomocnicze, scrapery, crawlery itd.                                                 |
+| devops-     | Repozytoria związane z infrastrukturą (np. konfiguracje, runnery) i serwisami utrzymywanymi przez sekcję DevOps |
 
 _Lista może podlegać zmianom, jeśli jest taka potrzeba._
 
@@ -132,7 +132,7 @@ Po nazwie projektu można dodawać **wiele dowolnych własnych** przyrostków we
 
 #### Lista przyrostków funkcjonalnych
 
-|                                                               |                                                                                                                                                                                                |
+| przyrostek                                                    | opis                                                                                                                                                                                           |
 | :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -legacy                                                       | Projekty zastąpione nowszymi wersjami. NIE dotyczy wszystkich projektów ukończonych, TYLKO TYCH NIEAKTUALNYCH np. z racji powstania całkowicie nowej wersji w innej technologii                |
 | -legacy-legacy                                                | Projekty dwukrotnie zastąpione (tak, mamy takie)                                                                                                                                               |
@@ -202,11 +202,11 @@ Wchodzimy na naszą tablice zadań i przypisujemy się do zadania sygnalizując
 1. Zmieniamy status taska na **In Progress**
 2. Tworzymy nowego **brancha** z nazwą lub opisem taska. Proponujemy dodać prefix związane z głównym typem zadania:
 
-   |           |                                                                     |
-   | :-------- | :------------------------------------------------------------------ |
-   | feat/     | zadanie, którego głównym celem jest dodanie jakieś funkcjonalności  |
-   | fix/      | zadanie, którego głównym celem jest naprawienie jakiegoś błędu      |
-   | refactor/ | zadanie, które nie zmienia funkcjonalności, tylko jakiś refactoring |
+   | przedrostek | opis                                                                |
+   | :---------- | :------------------------------------------------------------------ |
+   | feat/       | zadanie, którego głównym celem jest dodanie jakieś funkcjonalności  |
+   | fix/        | zadanie, którego głównym celem jest naprawienie jakiegoś błędu      |
+   | refactor/   | zadanie, które nie zmienia funkcjonalności, tylko jakiś refactoring |
 
    np. feat/ add login screen
 
@@ -242,7 +242,7 @@ Jako Koło aktualnie dążymy do maksymalizacji liczby repozytoriów open source
 
 Możecie wraz z zespołem projektowym wybrać dowolną licencję, lecz nasze propozycje to:
 
-|              |                                                                           |
+| licencja     | zastosowanie                                                              |
 | :----------- | :------------------------------------------------------------------------ |
 | GNU AGPL 3.0 | Dla większych projektów, aplikacji mobilnych, webowych, desktopowych itp. |
 | MIT          | Dla paczek/modułów open-source, krótkich skryptów.                        |
