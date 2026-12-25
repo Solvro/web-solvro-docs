@@ -102,15 +102,15 @@ Projekty nazywamy w pełnym [lower-kebab-case](https://www.theserverside.com/def
 
 Nazwę repo zaczynamy od przedrostka oznaczającego jego typ. Przewidziane na ten moment są następujące przedrostki:
 
-|          |                                                                                             |
-| :------- | :------------------------------------------------------------------------------------------ |
-| backend- | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd. |
-| web-     | Projekt aplikacji webowej, frontendowej, w tym wszystkie nowoczesne frameworki jsowe/tsowe. |
-| lib-     | Biblioteka lub coś co nie wpada w ramy aplikacji                                            |
-| ml-      | Projekt Machine Learning, modele, notebooki itp.                                            |
-| mobile-  | Projekt aplikacji mobilnej, zarówno w technologiach natywnych, jak i hybrydowych            |
-| script-  | Projekt zawierający skrypty pomocnicze, scrapery, crawlery itd.                             |
-| devops-  | Repozytoria DevOps, konfiguracje, runnery itp.                                              |
+|          |                                                                                                               |
+| :------- | :-------------------------------------------------------------------------------------------                  |
+| backend- | Projekt backendu aplikacji, obejmuje to wszystkie customowe backendy, CMSy, API, BaaSy itd.                   |
+| web-     | Projekt aplikacji webowej, frontendowej, w tym wszystkie nowoczesne frameworki jsowe/tsowe.                   |
+| lib-     | Biblioteka lub coś co nie wpada w ramy aplikacji, przeważnie połączone z innym przedrostkiem (np. `lib-web-`) |
+| ml-      | Projekt Machine Learning, modele, notebooki itp.                                                              |
+| mobile-  | Projekt aplikacji mobilnej, zarówno w technologiach natywnych, jak i hybrydowych                              |
+| script-  | Projekt zawierający skrypty pomocnicze, scrapery, crawlery itd.                                               |
+| devops-  | Repozytoria DevOps, konfiguracje, runnery itp.                                                                |
 
 _Lista może podlegać zmianom, jeśli jest taka potrzeba._
 
